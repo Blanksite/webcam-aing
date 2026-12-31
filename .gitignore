@@ -1,0 +1,11 @@
+.venv/
+.certs/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+build/
+*.spec
+*.lnk
+*.egg-info/
+drivers/

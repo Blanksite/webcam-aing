@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050810" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Webcam Aing — Kamera HP</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="camera-screen">
+    <video id="localVideo" class="viewfinder" autoplay playsinline muted></video>
+
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="brand-pill">
+        <span id="statusDot" class="dot"></span>
+        <strong>Webcam Aing</strong>
+        <span id="statusText" class="status-label">Siap</span>
+      </div>
+      <div id="metaPill" class="meta-pill">Wi-Fi · 720p · 30 FPS</div>
+    </header>
+
+    <!-- Initial Landing / Error Overlay -->
+    <div id="startOverlay" class="center-overlay">
+      <div class="start-card">
+        <div class="lens-badge" aria-hidden="true"></div>
+        <h1>Webcam Aing</h1>
+        <p id="overlayMessage">
+          Tekan tombol di bawah untuk mengaktifkan kamera HP dan mengirim video ke laptop.
+        </p>
+        <div id="errorBox" class="error-box hidden"></div>
+        <button id="btnStartInitial" class="primary-cta">Mulai Kamera &amp; Sambungkan</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <footer class="bottom-dock">
+      <div class="quick-pills">
+        <div class="chip-group" id="phoneResGroup">
+          <button data-value="720p" class="chip active">720p</button>
+          <button data-value="1080p" class="chip">1080p</button>
+        </div>
+        <div class="chip-group" id="phoneFpsGroup">
+          <button data-value="30" class="chip active">30 FPS</button>
+          <button data-value="60" class="chip">60 FPS</button>
+        </div>
+        <button id="btnPhoneMic" class="pill-toggle" title="Kirim suara mikrofon HP">🎙️ Mic: Off</button>
+        <button id="btnPhoneTorch" class="pill-toggle" title="Nyalakan flash/senter HP">🔦 Flash</button>
+      </div>
+
+      <div class="tools-row">
+        <button id="btnPhoneMirror" class="mini-btn" title="Mirror horizontal">↔ Mirror</button>
+        <button id="btnPhoneRotate" class="mini-btn" title="Putar 90 derajat">⟳ <span id="phoneRotLabel">0°</span></button>
+        <div class="zoom-inline">
+          <span>🔍</span>
+          <input type="range" id="phoneZoomSlider" min="1.0" max="4.0" step="0.1" value="1.0" />
+          <span id="phoneZoomLabel">1.0×</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnSwitchCamera" class="icon-btn" title="Ganti kamera depan/belakang">
+          <span class="icon">🔄</span>
+          <span class="btn-caption" id="camCaption">Belakang</span>
+        </button>
+
+        <button id="btnToggleStream" class="stream-btn" aria-label="Mulai atau hentikan streaming">
+          <span class="stream-core"></span>
+        </button>
+
+        <button id="btnBlackout" class="icon-btn" title="Mode hemat layar">
+          <span class="icon">🌙</span>
+          <span class="btn-caption">Hemat Layar</span>
+        </button>
+      </div>
+
+      <div id="wakeLockInfo" class="wake-info">Layar dijaga tetap menyala saat streaming</div>
+    </footer>
+
+    <!-- Battery Saver / OLED Blackout Screen -->
+    <div id="blackoutLayer" class="blackout-layer hidden">
+      <div class="blackout-hint">
+        <span class="live-dot"></span>
+        <span>Webcam Aing tetap LIVE</span>
+        <small>Ketuk layar untuk menyalakan tampilan</small>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

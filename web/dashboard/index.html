@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webcam Aing — Dashboard Laptop</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#brandGrad)" />
+            <circle cx="16" cy="16" r="7.5" stroke="#08101c" stroke-width="2.5" />
+            <circle cx="16" cy="16" r="3" fill="#08101c" />
+            <circle cx="23.5" cy="9" r="1.8" fill="#08101c" />
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#38bdf8" />
+                <stop offset="1" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>Webcam Aing</h1>
+          <p class="subtitle">Kamera &amp; Mic HP → Virtual Webcam Laptop (Wi-Fi + USB ADB)</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <div id="vcamBadge" class="pill pill-muted">
+          <span class="dot"></span>
+          <span id="vcamBadgeText">Memeriksa Virtual Camera...</span>
+        </div>
+        <div id="streamBadge" class="pill pill-waiting">
+          <span class="dot"></span>
+          <span id="streamBadgeText">Menunggu HP</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="vcamAlert" class="alert-banner hidden">
+      <div class="alert-body">
+        <strong>Virtual Camera belum aktif</strong>
+        <p id="vcamAlertText"></p>
+      </div>
+      <button id="btnRetryVcam" class="btn btn-primary btn-sm">Coba Sambungkan Ulang</button>
+    </div>
+
+    <main class="main-grid">
+      <!-- Kolom Kiri: Preview, Kontrol Video & Transformasi, Kontrol Audio -->
+      <section class="left-col">
+        <div class="card preview-card">
+          <div class="card-header">
+            <h2>Live Preview</h2>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="togglePreview" checked />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Preview Dashboard</span>
+            </label>
+          </div>
+
+          <div class="preview-stage">
+            <img id="previewImg" class="preview-img hidden" alt="Live preview kamera HP" />
+            <div id="previewOverlay" class="preview-placeholder">
+              <div class="lens-pulse"></div>
+              <h3 id="placeholderTitle">Menunggu Koneksi HP</h3>
+              <p id="placeholderDesc">Scan QR Code atau hubungkan via kabel USB di sebelah kanan.</p>
+            </div>
+
+            <div class="preview-hud">
+              <span id="hudTransport" class="hud-chip">Standby</span>
+              <span id="hudRes" class="hud-chip">720p</span>
+              <span id="hudFps" class="hud-chip">0.0 FPS</span>
+              <span id="hudCam" class="hud-chip">Kamera Belakang</span>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-item">
+              <span class="stat-label">Output Virtual Cam</span>
+              <strong id="statOutput">1280 × 720 @ 30 FPS</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Input dari HP</span>
+              <strong id="statInput">-</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">FPS Aktual</span>
+              <strong id="statFps">0.0 FPS</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card controls-card">
+          <div class="card-header">
+            <h2>Kontrol Kamera &amp; Transformasi</h2>
+            <button id="btnDisconnect" class="btn btn-danger btn-sm hidden">Putuskan HP</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-group">
+              <label>Kamera &amp; Flash HP</label>
+              <div class="btn-row">
+                <button id="btnSwitchCam" class="btn btn-secondary flex-1">
+                  🔄 Ganti Kamera
+                </button>
+                <button id="btnTorch" class="btn btn-secondary" title="Nyalakan/matikan lampu flash HP">
+                  🔦 Flash: Off
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Resolusi Output</label>
+              <div class="segmented" id="segResolution">
+                <button data-value="720p" class="seg-btn active">720p HD</button>
+                <button data-value="1080p" class="seg-btn">1080p Full HD</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Target Frame Rate</label>
+              <div class="segmented" id="segFps">
+                <button data-value="30" class="seg-btn active">30 FPS</button>
+                <button data-value="60" class="seg-btn">60 FPS</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Penyesuaian Orientasi</label>
+              <div class="segmented" id="segFit">
+                <button data-value="cover" class="seg-btn active">Penuh (Crop)</button>
+                <button data-value="contain" class="seg-btn">Utuh (Letterbox)</button>
+              </div>
+            </div>
+
+            <div class="control-group span-2">
+              <label>Flip / Mirror &amp; Rotasi Manual</label>
+              <div class="btn-row wrap-row">
+                <button id="btnFlipH" class="btn btn-secondary">↔ Mirror (Flip H)</button>
+                <button id="btnFlipV" class="btn btn-secondary">↕ Flip Vertikal</button>
+                <button id="btnRotate" class="btn btn-secondary">⟳ Putar 90° (<span id="rotValue">0°</span>)</button>
+                <button id="btnResetTransform" class="btn btn-ghost">Reset</button>
+              </div>
+            </div>
+
+            <div class="control-group span-2">
+              <div class="label-row">
+                <label for="zoomSlider">Zoom Kamera (<span id="zoomModeTag">Digital</span>)</label>
+                <strong id="zoomValue">1.0×</strong>
+              </div>
+              <input type="range" id="zoomSlider" class="range-input" min="1.0" max="4.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Audio / Mikrofon HP -->
+        <div class="card audio-card">
+          <div class="card-header">
+            <h2>🎙️ Mikrofon HP → Laptop (Audio)</h2>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="toggleAudio" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Aktifkan Mic HP</span>
+            </label>
+          </div>
+
+          <div class="audio-grid">
+            <div class="control-group">
+              <label for="audioDeviceSelect">Output Audio Windows (Virtual Cable / Speaker)</label>
+              <select id="audioDeviceSelect" class="select-input"></select>
+              <p id="audioHint" class="hint">
+                Untuk dipakai jadi Mic di Zoom/Meet, pilih perangkat <strong>CABLE Input (VB-Audio Virtual Cable)</strong> lalu pilih <em>CABLE Output</em> sebagai Mic di Zoom/Meet.
+              </p>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="audioGainSlider">Volume / Gain</label>
+                <div class="btn-row">
+                  <strong id="audioGainValue">100%</strong>
+                  <button id="btnAudioMute" class="btn btn-ghost btn-sm">Mute</button>
+                </div>
+              </div>
+              <input type="range" id="audioGainSlider" class="range-input" min="0" max="200" step="5" value="100" />
+
+              <div class="vu-wrap" title="Level suara mikrofon HP">
+                <div id="vuFill" class="vu-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Koneksi (Wi-Fi QR & USB ADB), Driver Virtual Cam -->
+      <aside class="right-col">
+        <div class="card connect-card">
+          <div class="tabs-bar">
+            <button id="tabBtnWifi" class="tab-btn active">📶 Wi-Fi (QR)</button>
+            <button id="tabBtnUsb" class="tab-btn">🔌 Kabel USB (ADB)</button>
+          </div>
+
+          <!-- Panel Wi-Fi -->
+          <div id="panelWifi" class="tab-panel">
+            <div class="card-header compact">
+              <h2>Hubungkan via QR</h2>
+              <button id="btnRefreshNet" class="btn btn-ghost btn-sm" title="Deteksi ulang IP jaringan">
+                ↻ Refresh IP
+              </button>
+            </div>
+
+            <div class="qr-box">
+              <img id="qrImage" src="/api/qr.svg" alt="QR Code Webcam Aing" />
+            </div>
+
+            <div class="url-row">
+              <code id="phoneUrlText">https://...</code>
+              <button id="btnCopyUrl" class="btn btn-secondary btn-sm">Salin</button>
+            </div>
+
+            <div class="control-group">
+              <label for="ipSelect">Pilih Jaringan / IP Laptop</label>
+              <select id="ipSelect" class="select-input"></select>
+              <p class="hint">Pastikan HP &amp; laptop di Wi-Fi atau Hotspot yang sama.</p>
+            </div>
+          </div>
+
+          <!-- Panel USB ADB -->
+          <div id="panelUsb" class="tab-panel hidden">
+            <div class="card-header compact">
+              <h2>Koneksi Kabel USB (Android)</h2>
+              <button id="btnRefreshUsb" class="btn btn-ghost btn-sm">↻ Scan USB</button>
+            </div>
+
+            <div id="usbStatusBox" class="usb-status-box">
+              Memeriksa ADB &amp; perangkat USB...
+            </div>
+
+            <div id="usbDeviceList" class="usb-device-list"></div>
+
+            <div class="btn-col">
+              <button id="btnUsbConnect" class="btn btn-primary btn-full">
+                ⚡ Hubungkan USB &amp; Buka di HP
+              </button>
+              <button id="btnUsbDisconnect" class="btn btn-ghost btn-full hidden">
+                Putuskan Tunnel USB
+              </button>
+            </div>
+
+            <p class="hint">
+              Mode USB memakai <code>adb reverse</code> (tanpa butuh Wi-Fi dan tanpa peringatan SSL).
+              Aktifkan <strong>USB Debugging</strong> di Opsi Pengembang HP Android kamu.
+            </p>
+          </div>
+        </div>
+
+        <!-- Kartu Virtual Camera Device -->
+        <div class="card vcam-card">
+          <div class="card-header compact">
+            <h2>Driver Virtual Camera</h2>
+          </div>
+
+          <div class="control-group">
+            <label for="vcamSelect">Device Aktif di Zoom / Meet / Discord</label>
+            <select id="vcamSelect" class="select-input"></select>
+          </div>
+
+          <p id="vcamCustomTip" class="hint">
+            Ingin nama kamera tampil sebagai <strong>Webcam Aing</strong> di Zoom/Meet?
+            Jalankan <code>install-driver-webcam-aing.bat</code> (Run as Administrator) lalu restart aplikasi.
+          </p>
+        </div>
+
+        <div class="card guide-card">
+          <h2>Cara Pakai Cepat</h2>
+          <ol class="steps-list">
+            <li><strong>Mode Wi-Fi</strong>: Scan QR di atas (klik <em>Advanced → Proceed</em> / <em>Visit this website</em> jika muncul info SSL lokal).</li>
+            <li><strong>Mode USB</strong>: Colok HP Android + aktifkan USB Debugging → pindah ke tab <strong>Kabel USB</strong> → klik <strong>Hubungkan USB</strong>.</li>
+            <li>Buka Zoom / Google Meet / Discord / Teams lalu pilih kamera <strong id="guideVcamName">OBS Virtual Camera</strong>.</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
